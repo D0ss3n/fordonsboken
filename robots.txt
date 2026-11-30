@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://fordonsmappen.se/sitemap.xml
+Sitemap: https://www.fordonsmappen.se/sitemap.xml
