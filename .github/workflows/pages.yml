@@ -23,6 +23,8 @@ jobs:
     steps:
       - name: Hämta källkod
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Förbered GitHub Pages
         uses: actions/configure-pages@v5
       - name: Förbered Node.js
@@ -52,6 +54,11 @@ jobs:
           html = re.sub(r'(?<=\?v=)[^"&\s]+', version, html)
           path.write_text(html, encoding="utf-8")
           PY
+      - name: Skapa sammanfattning av den här publiceringen
+        env:
+          BEFORE_SHA: ${{ github.event.before || '' }}
+          HEAD_SHA: ${{ github.sha }}
+        run: python .github/scripts/generate-release-notes.py
       - name: Paketera webbplats
         uses: actions/upload-pages-artifact@v3
         with:
