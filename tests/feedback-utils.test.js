@@ -23,7 +23,9 @@ test('email notice includes the inbox link without feedback content', () => {
   const notice = feedbackNoticeContent('https://www.fordonsmappen.se/?feedbackInbox=1');
   const raw = gmailRawMessage({ from: 'carlwilliam.wd@gmail.com', to: 'william@doss.se', ...notice });
   const decoded = Buffer.from(raw, 'base64url').toString('utf8');
-  assert.match(decoded, /To: william@doss\.se/);
-  assert.match(decoded, /https:\/\/www\.fordonsmappen\.se\/\?feedbackInbox=1/);
-  assert.doesNotMatch(decoded, /privat beskrivning från användaren/i);
+  const [headers, encodedBody] = decoded.split('\r\n\r\n');
+  const body = Buffer.from(encodedBody.replace(/\s/g, ''), 'base64').toString('utf8');
+  assert.match(headers, /To: william@doss\.se/);
+  assert.match(body, /https:\/\/www\.fordonsmappen\.se\/\?feedbackInbox=1/);
+  assert.doesNotMatch(body, /privat beskrivning från användaren/i);
 });
