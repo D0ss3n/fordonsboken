@@ -1089,7 +1089,7 @@ async function consumeFeedbackRateLimit(request) {
     const [hourSnapshot, daySnapshot] = await Promise.all([transaction.get(hourRef), transaction.get(dayRef)]);
     const hourCount = Number(hourSnapshot.data()?.count || 0);
     const dayCount = Number(daySnapshot.data()?.count || 0);
-    if (hourCount >= 5 || dayCount >= 10) throw new HttpsError('resource-exhausted', 'För många försök. Vänta en stund och försök igen.');
+    if (hourCount >= 15 || dayCount >= 30) throw new HttpsError('resource-exhausted', 'För många försök. Vänta en stund och försök igen.');
     transaction.set(hourRef, { count: hourCount + 1, expiresAt: Timestamp.fromMillis((hour + 2) * 60 * 60 * 1000) });
     transaction.set(dayRef, { count: dayCount + 1, expiresAt: Timestamp.fromMillis((day + 2) * 24 * 60 * 60 * 1000) });
   });
@@ -1105,8 +1105,14 @@ async function sendFeedbackNotice() {
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ client_id: clientId, client_secret: clientSecret, refresh_token: refreshToken, grant_type: 'refresh_token' }),
   });
-  if (!tokenResponse.ok) throw new Error(`OAuth token endpoint svarade ${tokenResponse.status}.`);
-  const token = (await tokenResponse.json()).access_token;
+  const tokenPayload = await tokenResponse.json().catch(() => null);
+  if (!tokenResponse.ok) {
+    const error = new Error(`OAuth token endpoint svarade ${tokenResponse.status}.`);
+    error.providerReason = typeof tokenPayload?.error === 'string' ? tokenPayload.error.slice(0, 80) : 'UNKNOWN';
+    error.providerMessage = typeof tokenPayload?.error_description === 'string' ? tokenPayload.error_description.slice(0, 160) : null;
+    throw error;
+  }
+  const token = tokenPayload?.access_token;
   if (typeof token !== 'string' || !token) throw new Error('OAuth-token saknas.');
   const notice = feedbackNoticeContent(FEEDBACK_INBOX_URL);
   const raw = gmailRawMessage({
@@ -1126,6 +1132,7 @@ async function sendFeedbackNotice() {
       : 'UNKNOWN';
     const error = new Error(`Gmail API svarade ${response.status}.`);
     error.providerReason = providerReason;
+    error.providerMessage = typeof errorPayload?.error?.message === 'string' ? errorPayload.error.message.slice(0, 160) : null;
     throw error;
   }
 }
@@ -1155,10 +1162,15 @@ export const submitFeedback = onCall({
     console.info('Feedback notice delivery succeeded', { feedbackId: document.id });
   } catch (error) {
     const statusCode = /\b(\d{3})\b/.exec(error?.message || '')?.[1] || 'konfiguration';
-    await document.update({ notificationStatus: 'Misslyckades', notificationError: `E-postnotisen kunde inte skickas (${statusCode}).` });
+    const providerReason = typeof error?.providerReason === 'string' ? error.providerReason : '';
+    await document.update({
+      notificationStatus: 'Misslyckades',
+      notificationError: `E-postnotisen kunde inte skickas (${statusCode}${providerReason ? ` · ${providerReason}` : ''}).`,
+    });
     console.error('Feedback notice delivery failed', {
       code: statusCode,
       providerReason: error?.providerReason || null,
+      providerMessage: error?.providerMessage || null,
       feedbackId: document.id,
     });
   }
