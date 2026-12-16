@@ -9,6 +9,7 @@
   };
   const statuses = ['Ny', 'Pågår', 'Besvarad', 'Arkiverad'];
   let busy = false;
+  let newFeedbackCount = 0;
 
   function escapeHtml(value = '') {
     return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
@@ -37,6 +38,54 @@
     document.body.append(overlay);
     overlay.querySelector('[data-feedback-close]')?.focus();
     return overlay;
+  }
+
+  function mountNewFeedbackNotice() {
+    const main = document.querySelector('#app .main');
+    if (!main) return;
+    let notice = main.querySelector('[data-feedback-new-notice]');
+    if (!newFeedbackCount) {
+      notice?.remove();
+      return;
+    }
+    if (notice) {
+      const count = String(newFeedbackCount);
+      const countElement = notice.querySelector('[data-feedback-new-count]');
+      if (countElement.textContent !== count) countElement.textContent = count;
+      const message = newFeedbackCount === 1 ? 'nytt ärende väntar i inkorgen.' : 'nya ärenden väntar i inkorgen.';
+      const messageElement = notice.querySelector('[data-feedback-new-message]');
+      if (messageElement.textContent !== message) messageElement.textContent = message;
+      return;
+    }
+    notice = document.createElement('section');
+    notice.className = 'feedback-new-notice';
+    notice.dataset.feedbackNewNotice = '';
+    notice.setAttribute('role', 'status');
+    notice.setAttribute('aria-live', 'polite');
+    notice.innerHTML = `<span class="feedback-new-notice-icon" aria-hidden="true">!</span><div class="feedback-new-notice-copy"><strong>Nya feedbackärenden</strong><span><b data-feedback-new-count>${newFeedbackCount}</b> <span data-feedback-new-message>${newFeedbackCount === 1 ? 'nytt ärende väntar' : 'nya ärenden väntar'} i inkorgen.</span></span></div><button class="btn primary" type="button" data-feedback-open-inbox>Öppna inkorgen</button>`;
+    const topbar = main.querySelector('.topbar');
+    if (topbar) topbar.insertAdjacentElement('afterend', notice);
+    else main.prepend(notice);
+  }
+
+  function setNewFeedbackCount(items) {
+    newFeedbackCount = items.filter(item => item.status === 'Ny').length;
+    mountNewFeedbackNotice();
+  }
+
+  async function refreshNewFeedbackNotice() {
+    const user = window.FordonsmappenFirebase?.currentUser?.();
+    if (user?.uid !== OWNER_UID) {
+      newFeedbackCount = 0;
+      document.querySelector('[data-feedback-new-notice]')?.remove();
+      return;
+    }
+    try {
+      const result = await window.FordonsmappenFirebase.listFeedbackInbox();
+      setNewFeedbackCount(result.items || []);
+    } catch (error) {
+      console.warn('Kunde inte kontrollera nya feedbackärenden', error?.code || 'unknown');
+    }
   }
 
   function openForm() {
@@ -119,6 +168,7 @@
     try {
       const result = await window.FordonsmappenFirebase.listFeedbackInbox();
       const items = result.items || [];
+      setNewFeedbackCount(items);
       const list = items.length ? items.map(item => `<article class="feedback-item">
         <header><strong>${escapeHtml(item.category)}</strong><time>${escapeHtml(item.createdAt || '')}</time></header>
         <p class="feedback-message">${escapeHtml(item.message)}</p>
@@ -159,6 +209,7 @@
   document.addEventListener('click', event => {
     const feedbackLink = event.target.closest('[data-feedback-link]');
     if (feedbackLink) { event.preventDefault(); openForm(); }
+    if (event.target.closest('[data-feedback-open-inbox]')) openInbox();
   });
   document.addEventListener('click', event => {
     if (event.target.closest('[data-feedback-close]')) document.querySelector('[data-feedback-overlay]')?.remove();
@@ -169,11 +220,20 @@
 
   const observer = new MutationObserver(mountFooterLink);
   observer.observe(document.documentElement, { childList: true, subtree: true });
+  const noticeObserver = new MutationObserver(mountNewFeedbackNotice);
+  noticeObserver.observe(document.documentElement, { childList: true, subtree: true });
   mountFooterLink();
+  window.addEventListener('fordonsmappen-auth', () => {
+    if (new URLSearchParams(location.search).has('feedbackInbox')) {
+      if (!document.querySelector('[data-feedback-overlay]')) openInbox();
+    }
+    else refreshNewFeedbackNotice();
+  });
+  window.addEventListener('fordonsmappen-firebase-ready', refreshNewFeedbackNotice);
+  if (window.FordonsmappenFirebase?.currentUser?.() && !new URLSearchParams(location.search).has('feedbackInbox')) refreshNewFeedbackNotice();
   if (new URLSearchParams(location.search).has('feedback')) openForm();
   if (new URLSearchParams(location.search).has('feedbackInbox')) {
-    window.addEventListener('fordonsmappen-auth', () => openInbox());
-    if (window.FordonsmappenFirebase?.currentUser?.()) openInbox();
+    if (window.FordonsmappenFirebase?.currentUser?.() && !document.querySelector('[data-feedback-overlay]')) openInbox();
     setTimeout(() => { if (!document.querySelector('[data-feedback-overlay]')) openInbox(); }, 1800);
   }
 })();
