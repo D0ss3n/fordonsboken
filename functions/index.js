@@ -1200,6 +1200,7 @@ export const deleteFeedback = onCall({ enforceAppCheck: true }, async request =>
 });
 
 export const purgeArchivedFeedback = onSchedule({
+  region: 'europe-west1',
   schedule: 'every 24 hours',
   timeZone: 'UTC',
   timeoutSeconds: 300,
