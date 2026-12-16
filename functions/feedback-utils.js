@@ -25,15 +25,17 @@ export function mayAccessFeedbackInbox(uid) {
 }
 
 export function gmailRawMessage({ from, to, subject, body }) {
+  const encodedSubject = `=?UTF-8?B?${Buffer.from(subject, 'utf8').toString('base64')}?=`;
+  const encodedBody = Buffer.from(body, 'utf8').toString('base64').match(/.{1,76}/g)?.join('\r\n') || '';
   const lines = [
     `From: Fordonsmappen <${from}>`,
     `To: ${to}`,
-    `Subject: ${subject}`,
+    `Subject: ${encodedSubject}`,
     'MIME-Version: 1.0',
     'Content-Type: text/plain; charset=UTF-8',
-    'Content-Transfer-Encoding: 8bit',
+    'Content-Transfer-Encoding: base64',
     '',
-    body,
+    encodedBody,
   ];
   return Buffer.from(lines.join('\r\n'), 'utf8').toString('base64url');
 }

@@ -1119,7 +1119,15 @@ async function sendFeedbackNotice() {
     headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
     body: JSON.stringify({ raw }),
   });
-  if (!response.ok) throw new Error(`Gmail API svarade ${response.status}.`);
+  if (!response.ok) {
+    const errorPayload = await response.json().catch(() => null);
+    const providerReason = typeof errorPayload?.error?.status === 'string'
+      ? errorPayload.error.status.slice(0, 80)
+      : 'UNKNOWN';
+    const error = new Error(`Gmail API svarade ${response.status}.`);
+    error.providerReason = providerReason;
+    throw error;
+  }
 }
 
 export const submitFeedback = onCall({
@@ -1144,10 +1152,15 @@ export const submitFeedback = onCall({
   try {
     await sendFeedbackNotice();
     await document.update({ notificationStatus: 'Skickad', notificationError: null });
+    console.info('Feedback notice delivery succeeded', { feedbackId: document.id });
   } catch (error) {
     const statusCode = /\b(\d{3})\b/.exec(error?.message || '')?.[1] || 'konfiguration';
     await document.update({ notificationStatus: 'Misslyckades', notificationError: `E-postnotisen kunde inte skickas (${statusCode}).` });
-    console.error('Feedback notice delivery failed', { code: statusCode, feedbackId: document.id });
+    console.error('Feedback notice delivery failed', {
+      code: statusCode,
+      providerReason: error?.providerReason || null,
+      feedbackId: document.id,
+    });
   }
   return { received: true };
 });
