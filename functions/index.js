@@ -11,6 +11,7 @@ import { onInit } from 'firebase-functions/v2/core';
 import { HttpsError, onCall, onRequest } from 'firebase-functions/v2/https';
 import { defineSecret } from 'firebase-functions/params';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
+import { FEEDBACK_STATUSES, feedbackNoticeContent, gmailRawMessage, mayAccessFeedbackInbox, normalizeFeedback } from './feedback-utils.js';
 
 let db;
 let adminAuth;
@@ -26,6 +27,9 @@ const TRANSFER_LIFETIME_MS = 24 * 60 * 60 * 1000;
 const TRANSFER_RETENTION_MS = 29 * 24 * 60 * 60 * 1000;
 const LEGACY_TRANSFER_RETENTION_MS = (28 * 24 + 12) * 60 * 60 * 1000;
 const REGCHECK_USERNAME = defineSecret('REGCHECK_USERNAME');
+const FEEDBACK_GMAIL_CLIENT_ID = defineSecret('FEEDBACK_GMAIL_CLIENT_ID_V2');
+const FEEDBACK_GMAIL_CLIENT_SECRET = defineSecret('FEEDBACK_GMAIL_CLIENT_SECRET_V2');
+const FEEDBACK_GMAIL_REFRESH_TOKEN = defineSecret('FEEDBACK_GMAIL_REFRESH_TOKEN');
 const CODE_PATTERN = /^[A-F0-9]{32}$/;
 const PUBLIC_EVENT_LIMIT = 500;
 const PUBLIC_CATEGORIES = new Set([
@@ -1046,4 +1050,169 @@ export const sendDueReminderNotifications = onSchedule({
     expiredTokens,
     failureCodes,
   });
+});
+
+const FEEDBACK_INBOX_URL = 'https://www.fordonsmappen.se/?feedbackInbox=1';
+
+function timestampAfterTwelveMonths(from) {
+  const source = from instanceof Date ? from : new Date(from);
+  const year = source.getUTCFullYear();
+  const month = source.getUTCMonth() + 12;
+  const day = source.getUTCDate();
+  const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  return Timestamp.fromDate(new Date(Date.UTC(year, month, Math.min(day, lastDay), source.getUTCHours(), source.getUTCMinutes(), source.getUTCSeconds(), source.getUTCMilliseconds())));
+}
+
+function requireFeedbackOwner(request) {
+  const uid = requireUid(request);
+  if (!mayAccessFeedbackInbox(uid)) throw new HttpsError('permission-denied', 'Du har inte behörighet till feedbackinkorgen.');
+  return uid;
+}
+
+function requireFeedbackId(value) {
+  if (typeof value !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(value)) {
+    throw new HttpsError('invalid-argument', 'Ärendets ID är ogiltigt.');
+  }
+  return value;
+}
+
+async function consumeFeedbackRateLimit(request) {
+  const ip = String(request.rawRequest?.ip || '').trim();
+  if (!ip) throw new HttpsError('failed-precondition', 'Förfrågan kunde inte verifieras.');
+  const nowMs = Date.now();
+  const hour = Math.floor(nowMs / (60 * 60 * 1000));
+  const day = Math.floor(nowMs / (24 * 60 * 60 * 1000));
+  const keyFor = window => createHash('sha256').update(`${process.env.GCLOUD_PROJECT || 'fordonsmappen'}:${ip}:${window}`).digest('hex');
+  const hourRef = db.doc(`feedbackRateLimits/${keyFor(`hour:${hour}`)}`);
+  const dayRef = db.doc(`feedbackRateLimits/${keyFor(`day:${day}`)}`);
+  await db.runTransaction(async transaction => {
+    const [hourSnapshot, daySnapshot] = await Promise.all([transaction.get(hourRef), transaction.get(dayRef)]);
+    const hourCount = Number(hourSnapshot.data()?.count || 0);
+    const dayCount = Number(daySnapshot.data()?.count || 0);
+    if (hourCount >= 5 || dayCount >= 10) throw new HttpsError('resource-exhausted', 'För många försök. Vänta en stund och försök igen.');
+    transaction.set(hourRef, { count: hourCount + 1, expiresAt: Timestamp.fromMillis((hour + 2) * 60 * 60 * 1000) });
+    transaction.set(dayRef, { count: dayCount + 1, expiresAt: Timestamp.fromMillis((day + 2) * 24 * 60 * 60 * 1000) });
+  });
+}
+
+async function sendFeedbackNotice() {
+  const clientId = FEEDBACK_GMAIL_CLIENT_ID.value();
+  const clientSecret = FEEDBACK_GMAIL_CLIENT_SECRET.value();
+  const refreshToken = FEEDBACK_GMAIL_REFRESH_TOKEN.value();
+  if (!clientId || !clientSecret || !refreshToken) throw new Error('Gmail OAuth-secrets saknas.');
+  const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ client_id: clientId, client_secret: clientSecret, refresh_token: refreshToken, grant_type: 'refresh_token' }),
+  });
+  if (!tokenResponse.ok) throw new Error(`OAuth token endpoint svarade ${tokenResponse.status}.`);
+  const token = (await tokenResponse.json()).access_token;
+  if (typeof token !== 'string' || !token) throw new Error('OAuth-token saknas.');
+  const notice = feedbackNoticeContent(FEEDBACK_INBOX_URL);
+  const raw = gmailRawMessage({
+    from: 'carlwilliam.wd@gmail.com',
+    to: 'william@doss.se',
+    ...notice,
+  });
+  const response = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ raw }),
+  });
+  if (!response.ok) throw new Error(`Gmail API svarade ${response.status}.`);
+}
+
+export const submitFeedback = onCall({
+  enforceAppCheck: true,
+  maxInstances: 5,
+  timeoutSeconds: 30,
+  secrets: [FEEDBACK_GMAIL_CLIENT_ID, FEEDBACK_GMAIL_CLIENT_SECRET, FEEDBACK_GMAIL_REFRESH_TOKEN],
+}, async request => {
+  let feedback;
+  try { feedback = normalizeFeedback(request.data); }
+  catch (error) { throw new HttpsError('invalid-argument', error.message); }
+  await consumeFeedbackRateLimit(request);
+  const now = Timestamp.now();
+  const document = await db.collection('feedbackInbox').add({
+    ...feedback,
+    createdAt: now,
+    status: 'Ny',
+    archivedAt: null,
+    notificationStatus: 'Skickar',
+    notificationError: null,
+  });
+  try {
+    await sendFeedbackNotice();
+    await document.update({ notificationStatus: 'Skickad', notificationError: null });
+  } catch (error) {
+    const statusCode = /\b(\d{3})\b/.exec(error?.message || '')?.[1] || 'konfiguration';
+    await document.update({ notificationStatus: 'Misslyckades', notificationError: `E-postnotisen kunde inte skickas (${statusCode}).` });
+    console.error('Feedback notice delivery failed', { code: statusCode, feedbackId: document.id });
+  }
+  return { received: true };
+});
+
+export const listFeedbackInbox = onCall({ enforceAppCheck: true }, async request => {
+  requireFeedbackOwner(request);
+  const snapshot = await db.collection('feedbackInbox').orderBy('createdAt', 'desc').limit(100).get();
+  return { items: snapshot.docs.map(document => {
+    const data = document.data();
+    const createdAt = data.createdAt?.toDate?.();
+    const archivedAt = data.archivedAt?.toDate?.();
+    const deleteAfter = data.deleteAfter?.toDate?.() || null;
+    return {
+      id: document.id,
+      category: data.category,
+      message: data.message,
+      email: data.email || '',
+      wantsReply: data.wantsReply === true,
+      status: data.status,
+      createdAt: createdAt?.toLocaleString('sv-SE', { timeZone: 'Europe/Stockholm' }) || '',
+      archivedAt: archivedAt?.toLocaleDateString('sv-SE', { timeZone: 'Europe/Stockholm' }) || '',
+      deleteAfter: deleteAfter?.toLocaleDateString('sv-SE', { timeZone: 'Europe/Stockholm' }) || '',
+      notificationStatus: data.notificationStatus,
+      notificationError: data.notificationError || '',
+    };
+  }) };
+});
+
+export const updateFeedbackStatus = onCall({ enforceAppCheck: true }, async request => {
+  requireFeedbackOwner(request);
+  const id = requireFeedbackId(request.data?.feedbackId);
+  const status = request.data?.status;
+  if (!FEEDBACK_STATUSES.has(status)) throw new HttpsError('invalid-argument', 'Ärendestatusen är ogiltig.');
+  const ref = db.doc(`feedbackInbox/${id}`);
+  const archived = status === 'Arkiverad';
+  await db.runTransaction(async transaction => {
+    const snapshot = await transaction.get(ref);
+    if (!snapshot.exists) throw new HttpsError('not-found', 'Ärendet hittades inte.');
+    const archivedAt = archived ? (snapshot.data().archivedAt || Timestamp.now()) : null;
+    transaction.update(ref, { status, archivedAt, deleteAfter: archived ? (snapshot.data().deleteAfter || timestampAfterTwelveMonths(archivedAt.toDate())) : null });
+  });
+  return { updated: true };
+});
+
+export const deleteFeedback = onCall({ enforceAppCheck: true }, async request => {
+  requireFeedbackOwner(request);
+  const id = requireFeedbackId(request.data?.feedbackId);
+  await db.doc(`feedbackInbox/${id}`).delete();
+  return { deleted: true };
+});
+
+export const purgeArchivedFeedback = onSchedule({
+  schedule: 'every 24 hours',
+  timeZone: 'UTC',
+  timeoutSeconds: 300,
+}, async () => {
+  const now = Timestamp.now();
+  const due = await db.collection('feedbackInbox').where('deleteAfter', '<=', now).orderBy('deleteAfter').limit(400).get();
+  const writer = db.bulkWriter();
+  for (const document of due.docs) {
+    if (document.data().status === 'Arkiverad') writer.delete(document.ref);
+  }
+  const expiredRateLimits = await db.collection('feedbackRateLimits')
+    .where('expiresAt', '<=', now).orderBy('expiresAt').limit(400).get();
+  for (const document of expiredRateLimits.docs) writer.delete(document.ref);
+  await writer.close();
+  console.info('Feedback retention run completed', { archivedChecked: due.size, rateLimitsPurged: expiredRateLimits.size });
 });

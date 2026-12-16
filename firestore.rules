@@ -27,6 +27,14 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Feedback is accessed only through validated callable functions using Admin SDK.
+    match /feedbackInbox/{feedbackId} {
+      allow read, write: if false;
+    }
+    match /feedbackRateLimits/{limitId} {
+      allow read, write: if false;
+    }
+
     match /users/{userId}/vehicleMemberships/{vehicleId} {
       function vehiclePath() {
         return /databases/$(database)/documents/vehicles/$(vehicleId);

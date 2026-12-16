@@ -200,3 +200,15 @@ test('a future owner cannot rewrite a previous owner\'s v2 history event', async
   await assertFails(updateDoc(doc(bob, `vehicles/${vehicleId}/events/service-1`), { title: 'Ändrad historik' }));
   await assertFails(deleteDoc(doc(bob, `vehicles/${vehicleId}/events/service-1`)));
 });
+
+test('feedback inbox and rate limits cannot be accessed directly by clients', async () => {
+  const owner = verifiedUser('zvbWFuhMlAfUEds2r8GoDeUC9F62');
+  const regularUser = verifiedUser('regular-user');
+  const feedback = { category: 'Problem', message: 'Testärende', status: 'Ny' };
+  for (const context of [env.unauthenticatedContext().firestore(), owner, regularUser]) {
+    await assertFails(getDoc(doc(context, 'feedbackInbox/example')));
+    await assertFails(setDoc(doc(context, 'feedbackInbox/example'), feedback));
+    await assertFails(getDoc(doc(context, 'feedbackRateLimits/example')));
+    await assertFails(setDoc(doc(context, 'feedbackRateLimits/example'), { count: 1 }));
+  }
+});

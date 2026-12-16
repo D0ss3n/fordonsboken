@@ -1,4 +1,4 @@
-import { firebaseConfig } from './firebase-config.js?v=push-messaging-20261026';
+import { firebaseConfig } from './firebase-config.js?v=app-check-feedback-20261216';
 import { createVehicleModelV2Plan } from './vehicle-model-v2.js?v=vehicle-model-v2-20261007';
 
 const configured = Boolean(firebaseConfig.apiKey && firebaseConfig.authDomain && firebaseConfig.projectId && firebaseConfig.appId);
@@ -17,6 +17,13 @@ if (!configured) {
   ]);
 
   const app = appSdk.initializeApp(firebaseConfig);
+  if (firebaseConfig.appCheckSiteKey) {
+    const appCheckSdk = await import('https://www.gstatic.com/firebasejs/12.19.0/firebase-app-check.js');
+    appCheckSdk.initializeAppCheck(app, {
+      provider: new appCheckSdk.ReCaptchaEnterpriseProvider(firebaseConfig.appCheckSiteKey),
+      isTokenAutoRefreshEnabled: true,
+    });
+  }
   const auth = authSdk.getAuth(app);
   const db = firestoreSdk.getFirestore(app);
   const storage = storageSdk.getStorage(app);
@@ -341,6 +348,22 @@ if (!configured) {
       return response.data;
     },
     currentUser: () => auth.currentUser,
+    async submitFeedback(payload) {
+      const call = functionsSdk.httpsCallable(functions, 'submitFeedback');
+      return (await call(payload)).data;
+    },
+    async listFeedbackInbox() {
+      const call = functionsSdk.httpsCallable(functions, 'listFeedbackInbox');
+      return (await call({})).data;
+    },
+    async updateFeedbackStatus(feedbackId, status) {
+      const call = functionsSdk.httpsCallable(functions, 'updateFeedbackStatus');
+      return (await call({ feedbackId, status })).data;
+    },
+    async deleteFeedback(feedbackId) {
+      const call = functionsSdk.httpsCallable(functions, 'deleteFeedback');
+      return (await call({ feedbackId })).data;
+    },
     signOut: () => authSdk.signOut(auth),
     async exportAccountData() {
       if (!auth.currentUser) throw new Error('Logga in för att exportera kontot.');

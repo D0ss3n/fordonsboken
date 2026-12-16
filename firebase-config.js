@@ -8,4 +8,6 @@ export const firebaseConfig = {
   storageBucket: 'fordonsmappen-af27a.firebasestorage.app',
   appId: '1:567319967961:web:39dcf640d69af7dc2566c8',
   webPushVapidKey: 'BHPdZ-ZzbB1RbGFfmbqN8ny6ajUIrzXnHAg70HlCj2UKHPuWXQh-9lMDSEmXZi-jgqKafBQaoDdGiXad0sc9fH4',
+  // Public reCAPTCHA Enterprise site key, also registered for this app in Firebase App Check.
+  appCheckSiteKey: '6LfGp0guAAAAACf3b9-MJEQTPiKdyKehUPwFzOhz',
 };
