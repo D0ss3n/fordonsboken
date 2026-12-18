@@ -91,7 +91,7 @@
   function openForm() {
     const body = `<p>Berätta gärna vad du tycker. Skicka inte känsliga personuppgifter.</p>
       <form data-feedback-form>
-        <label>Kategori<select name="category" required>${Object.keys(categories).map(item => `<option>${item}</option>`).join('')}</select></label>
+        <fieldset class="feedback-categories" data-feedback-categories><legend>Kategori</legend><div class="feedback-category-options">${Object.keys(categories).map((item, index) => `<label><input type="radio" name="category" value="${item}" ${index === 0 ? 'checked' : ''} required><span>${item}</span></label>`).join('')}</div></fieldset>
         <label data-feedback-prompt>${categories.Problem}<textarea name="message" rows="5" maxlength="3000" required></textarea></label>
         <label class="feedback-check"><input type="checkbox" name="wantsReply"> Jag vill gärna få svar</label>
         <label data-feedback-email hidden>E-postadress<input name="email" type="email" maxlength="254" autocomplete="email" placeholder="namn@exempel.se"></label>
@@ -109,7 +109,7 @@
       emailLabel.hidden = !wantsReply.checked;
       form.elements.email.required = wantsReply.checked;
     };
-    category.addEventListener('change', updateForm);
+    form.querySelector('[data-feedback-categories]').addEventListener('change', updateForm);
     wantsReply.addEventListener('change', updateForm);
     form.addEventListener('submit', async event => {
       event.preventDefault();
