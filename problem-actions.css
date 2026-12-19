@@ -87,3 +87,6 @@
     gap: 14px;
   }
 }
+
+.problem-card-head { flex-direction: row; }
+.problem-card-head > div { min-width: 0; }
