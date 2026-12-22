@@ -13,65 +13,77 @@
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../seo-guides.css">
   <title>Gratis digital servicebok för bilen – Fordonsmappen</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;scroll-behavior:smooth}body{margin:0;background:#111923;color:#edf3fa;font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}a{color:#b4d7ff}a:hover{color:white}button,a{touch-action:manipulation}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #91bfff;outline-offset:3px}.wrap{width:min(1120px,calc(100% - 48px));margin:auto}.draft{background:#263a51;color:#dcecff;text-align:center;padding:6px 12px;font-size:12px;letter-spacing:.04em}.nav{display:flex;align-items:center;justify-content:space-between;padding:20px 0;border-bottom:1px solid #30404e}.brand{display:flex;align-items:center;gap:12px;font-weight:750;font-size:20px}.logo{width:37px;height:37px;display:grid;place-items:center;background:#284361;border-radius:11px}.nav a{font-size:14px;text-decoration:none}.hero{display:grid;grid-template-columns:1.35fr .65fr;align-items:center;gap:56px;padding:62px 0 52px}.eyebrow{font-size:12px;font-weight:750;letter-spacing:.13em;text-transform:uppercase;color:#91bce9}h1,h2,h3,p{margin:0}h1{font-size:clamp(36px,5vw,62px);line-height:1.09;letter-spacing:-.045em;margin:15px 0 20px}h2{font-size:clamp(25px,3vw,36px);line-height:1.2;letter-spacing:-.035em;margin-bottom:14px}h3{font-size:20px;line-height:1.3;margin-bottom:8px}p{color:#bdcad8;margin-bottom:13px}.lead{font-size:19px;max-width:620px}.actions{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 16px}.primary,.secondary{display:inline-flex;align-items:center;justify-content:center;border-radius:12px;padding:13px 19px;font-weight:700;text-decoration:none;font-size:15px}.primary{background:#2b4668;color:#fff}.secondary{border:1px solid #405469;color:#dcecff}.note{font-size:13px;color:#a8b8c8}.hero-preview{height:365px;overflow:hidden;border:1px solid #3a4d5e;border-radius:22px;background:#1e2b38;box-shadow:0 20px 45px #0003}.hero-preview img{width:100%;height:100%;object-fit:cover;object-position:top}.section{border-top:1px solid #30404e;padding:40px 0}.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:24px}.card{background:#1d2936;border:1px solid #344657;border-radius:17px;overflow:hidden}.shot{display:block;width:100%;border:0;padding:0;background:#14202a;cursor:zoom-in}.shot img{width:100%;height:250px;object-fit:cover;object-position:top;display:block}.caption{padding:18px}.caption p{font-size:14px;margin:0}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:20px}.step{padding:18px;border:1px solid #344657;border-radius:14px;background:#1b2733}.step b{color:#a7cef7;display:block;margin-bottom:8px}.faq{max-width:850px}.faq details{border-bottom:1px solid #344657;padding:15px 0}.faq summary{font-weight:700;cursor:pointer}.faq details p{margin:10px 0 0}.links{display:flex;flex-wrap:wrap;gap:10px 22px}.footer{border-top:1px solid #30404e;padding:22px 0 36px;font-size:14px;color:#a8b8c8}dialog{border:1px solid #405469;border-radius:14px;background:#192531;color:white;padding:12px;max-width:92vw;max-height:94vh}dialog::backdrop{background:#000b}dialog img{display:block;max-width:85vw;max-height:80vh;object-fit:contain}dialog button{display:block;margin:0 0 8px auto;background:#30465d;color:white;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}@media(max-width:720px){.wrap{width:calc(100% - 32px)}.hero{grid-template-columns:1fr;gap:22px;padding:34px 0}.hero-preview{height:220px}.hero-preview img{object-position:top}.gallery,.steps{grid-template-columns:1fr}.shot img{height:270px;object-fit:contain}.section{padding:28px 0}.nav{padding:14px 0}.nav a{font-size:12px}}
+.hero{grid-template-columns:1fr;padding:48px 0 36px;gap:0}.hero>div{max-width:760px}.shot{height:390px;display:grid;place-items:center;overflow:hidden;background:#14202a}.shot img{width:100%;height:100%;object-fit:contain;object-position:center}.nav .brand{font-size:18px}.policy-back{font-size:14px}.footer a{color:#b4d7ff}@media(max-width:720px){.shot{height:340px}.shot img{height:100%;object-fit:contain}}
+.gallery{align-items:start}.shot{display:block;width:100%;height:auto;overflow:visible}.shot img{display:block;width:100%;height:auto;max-height:none;object-fit:contain}.card{height:auto}.card .caption{overflow:visible}@media(max-width:720px){.shot{height:auto}.shot img{height:auto}}
+
+body{background:var(--bg);color:var(--ink)}p{color:var(--muted)}.note{color:var(--muted)}.wrap{padding:0}.nav{border-color:var(--line)}.section,.footer{border-color:var(--line)}.card,.step{background:var(--paper);border-color:var(--line)}.primary{background:var(--navy);color:#fff}.secondary{border-color:var(--line);color:var(--ink)}.hero h1{font-size:clamp(36px,5vw,62px)}.hero{align-items:center}.faq details{border-color:var(--line)}</style>
 </head>
 <body>
-  <main class="policy-page wrap">
-    <a class="policy-back" href="/">← Till Fordonsmappen</a>
-    <header class="policy-heading">
-      <span class="eyebrow">FORDONSMAPPEN · BILENS HISTORIK</span>
-      <h1>Gratis digital servicebok för bilen</h1>
-      <p>Samla service och reparationer med datum, miltal och kvitton i bilens egen historik.</p>
-    </header>
-
-    <section class="policy-section">
-      <h2>Vad är en digital servicebok?</h2>
-      <p>En digital servicebok är ett ställe att samla information om bilens service och underhåll. I Fordonsmappen registrerar du själv datum, mätarställning, kostnad, verkstad och egna anteckningar. Uppgifterna hämtas inte automatiskt från verkstäder, fordonstillverkare eller myndigheter.</p>
-      <p>Din historik i Fordonsmappen är ett komplement till verkstadens serviceintyg och fordonstillverkarens eventuella digitala servicebok. Spara officiella intyg och originalhandlingar enligt verkstadens eller tillverkarens råd.</p>
-    </section>
-
-    <section class="policy-section">
-      <h2>Så bygger du bilens servicehistorik</h2>
-      <p>Lägg till bilen och registrera varje service eller reparation som en händelse. Ange datum och gärna miltal. Du kan också fylla i kostnad, verkstad och en beskrivning av arbetet, och bifoga kvitto eller bilder till händelsen.</p>
-      <p>Har du äldre uppgifter kan du lägga in dem i efterhand. Du bestämmer själv vad du vill spara och kan komplettera en händelse senare. Läs också om hur du kan <a href="/bilens-dokument/">samla bilens kvitton och dokument</a> tillsammans med historiken.</p>
-    </section>
-
-    <section class="policy-section">
-      <h2>Vad kan du skriva in?</h2>
-      <ul>
-        <li>Servicedatum och bilens mätarställning.</li>
-        <li>Utfört underhåll och reparationer.</li>
-        <li>Kostnader, verkstad och egna anteckningar.</li>
-        <li>Kvitton, bilder och andra bilagor till en händelse.</li>
-      </ul>
-      <p>Vill du komma ihåg nästa service kan du skapa en egen <a href="/paminnelser-for-bilen/">påminnelse för service eller bilskötsel</a>.</p>
-    </section>
-
-    <section class="policy-section">
-      <h2>En tydligare historik när bilen byter ägare</h2>
-      <p>När bilens händelser samlas löpande blir det enklare att gå tillbaka och se vad som gjorts och när. Fordonsmappen har också en funktion för att dela utvalda delar av fordonshistoriken med en länk när du själv väljer att aktivera delning.</p>
-      <p>Fordonsmappen är din egen dokumentation. Den ersätter inte verkstadens serviceintyg, garantivillkor eller en eventuell digital servicebok från fordonstillverkaren.</p>
-    </section>
-
-    <section class="policy-section">
-      <h2>Kom igång med bilens historik</h2>
-      <p>Lägg till bilen och registrera nästa service eller reparation när den är utförd. Du kan börja med datum och beskrivning och fylla på med fler uppgifter när du har dem.</p>
-      <p><a class="btn primary seo-guide-cta" href="/">Öppna Fordonsmappen</a></p>
-    </section>
-
-    <section class="policy-section">
-      <h2>Fler guider för bilägare</h2>
-      <ul>
-        <li><a href="/bilens-dokument/">Samla bilens kvitton och dokument</a></li>
-        <li><a href="/paminnelser-for-bilen/">Påminnelser för service och bilskötsel</a></li>
-        <li><a href="/bilens-problem-och-reparationer/">Dokumentera bilproblem och reparationer</a></li>
-      </ul>
-    </section>
-
-    <footer class="policy-page-footer">
-      <a href="/">Fordonsmappen</a>
-      <a href="/integritetspolicy/">Integritetspolicy</a>
-      <a href="/anvandarvillkor/">Användarvillkor</a>
-    </footer>
-  </main>
-</body>
-</html>
+<header class="wrap nav"><a class="policy-back" href="/">← Till Fordonsmappen</a><a href="#fragor">Vanliga frågor</a></header>
+<main class="wrap">
+<section class="hero">
+<div>
+<div class="eyebrow">Fordonsmappen · Bilens historik</div>
+<h1>Gratis digital servicebok för bilen</h1>
+<p class="lead">Samla service, reparationer, miltal och kvitton i bilens egen historik. Lägg till uppgifter när du vill och hitta dem igen när du behöver dem.</p>
+<div class="actions"><a class="primary" href="/">Skapa din digitala servicebok gratis</a><a class="secondary" href="#sa-ser-det-ut">Se hur det ser ut</a></div>
+<p class="note">Din egen dokumentation kompletterar bilens officiella servicebok.</p>
+</div>
+</section>
+<section class="section" id="sa-ser-det-ut">
+<div class="eyebrow">Skärmbilder från Fordonsmappen</div>
+<h2>Så ser din digitala servicebok ut</h2>
+<p>Följ händelserna i historiken, öppna detaljerna och hitta bilagorna under Dokument.</p>
+<div class="gallery">
+<article class="card"><button class="shot" data-image="bilder/historik-utan-vit-kant.png" aria-label="Förstora bild av historiken"><img src="bilder/historik-utan-vit-kant.png" alt="Historik med service, reparation och besiktning" loading="lazy"></button><div class="caption"><h3>1. Följ historiken</h3><p>Se registrerade händelser, datum och kostnader på ett ställe.</p></div></article>
+<article class="card"><button class="shot" data-image="bilder/service-utan-vit-kant.png" aria-label="Förstora bild av servicedetaljer"><img src="bilder/service-utan-vit-kant.png" alt="Servicedetaljer med bifogat exempel på kvitto" loading="lazy"></button><div class="caption"><h3>2. Öppna en händelse</h3><p>Se detaljerna och lägg till ett kvitto eller en bild om du vill.</p></div></article>
+<article class="card"><button class="shot" data-image="bilder/dokument-utan-vit-kant.png" aria-label="Förstora bild av dokument"><img src="bilder/dokument-utan-vit-kant.png" alt="Dokument kopplat till en servicehändelse" loading="lazy"></button><div class="caption"><h3>3. Hitta dokumenten</h3><p>Bilagor kopplas till händelsen och finns samlade under Dokument.</p></div></article>
+</div>
+</section>
+<section class="section">
+<h2>Vad är en digital servicebok?</h2>
+<p>En digital servicebok samlar information om bilens service och underhåll. I Fordonsmappen registrerar du själv datum, mätarställning, kostnad, verkstad och egna anteckningar. Uppgifterna hämtas inte automatiskt från verkstäder, tillverkare eller myndigheter.</p>
+<p>Din historik kompletterar verkstadens serviceintyg och tillverkarens eventuella digitala servicebok. Spara officiella intyg och originalhandlingar enligt verkstadens eller tillverkarens råd.</p>
+</section>
+<section class="section">
+<h2>Så bygger du bilens servicehistorik</h2>
+<p>Lägg till bilen och registrera varje service eller reparation som en händelse. Ange datum och gärna miltal. Du kan också fylla i kostnad, verkstad och en beskrivning av arbetet, och bifoga kvitto eller bilder till händelsen.</p>
+<p>Har du äldre uppgifter kan du lägga in dem i efterhand. Du bestämmer själv vad du vill spara och kan komplettera en händelse senare. Läs också om hur du kan <a href="/bilens-dokument/">samla bilens kvitton och dokument</a> tillsammans med historiken.</p>
+<div class="steps"><div class="step"><b>01 · Lägg till bilen</b><p>Skapa en plats för bilens uppgifter i Fordonsmappen.</p></div><div class="step"><b>02 · Registrera en händelse</b><p>Fyll i service eller reparation, datum och gärna miltal och kostnad.</p></div><div class="step"><b>03 · Komplettera vid behov</b><p>Lägg till beskrivning, kvitto eller bild nu eller senare.</p></div></div>
+<p style="margin-top:20px">Du kan också <a href="/bilens-dokument/">läsa om att samla bilens kvitton och dokument</a> och skapa en <a href="/paminnelser-for-bilen/">påminnelse för service eller bilskötsel</a>.</p>
+</section>
+<section class="section">
+<h2>Vad kan du skriva in?</h2>
+<ul><li>Servicedatum och bilens mätarställning.</li><li>Utfört underhåll och reparationer.</li><li>Kostnader, verkstad och egna anteckningar.</li><li>Kvitton, bilder och andra bilagor till en händelse.</li></ul>
+<p>Vill du komma ihåg nästa service kan du skapa en egen <a href="/paminnelser-for-bilen/">påminnelse för service eller bilskötsel</a>.</p>
+</section>
+<section class="section">
+<h2>En tydligare historik vid ägarbyte</h2>
+<p>När händelserna samlas löpande blir det enklare att se vad som gjorts och när. Du kan själv välja att dela utvalda delar av fordonshistoriken med en länk.</p>
+<p>Fordonsmappen är din egen dokumentation. Den ersätter inte verkstadens serviceintyg, garantivillkor eller en eventuell digital servicebok från fordonstillverkaren.</p>
+</section>
+<section class="section">
+<h2>Kom igång med bilens historik</h2>
+<p>Lägg till bilen och registrera nästa service eller reparation när den är utförd. Du kan börja med datum och beskrivning och fylla på med fler uppgifter när du har dem.</p>
+<div class="actions"><a class="primary" href="/">Skapa din digitala servicebok gratis</a></div>
+</section>
+<section class="section faq" id="fragor">
+<h2>Vanliga frågor</h2>
+<details><summary>Är den digitala serviceboken gratis?</summary><p>Ja, du kan använda Fordonsmappen för att dokumentera bilens historik gratis.</p></details>
+<details><summary>Kan jag lägga in tidigare servicetillfällen?</summary><p>Ja. Registrera händelsen med det tidigare datumet och komplettera med de uppgifter du har.</p></details>
+<details><summary>Kan jag lägga till ett kvitto i efterhand?</summary><p>Ja. Öppna händelsen och lägg till ett kvitto eller en bild. Bilagan kopplas till händelsen och visas under Dokument.</p></details>
+<details><summary>Ersätter Fordonsmappen bilens officiella servicebok?</summary><p>Nej. Fordonsmappen är din egen dokumentation. Spara verkstadens intyg och följ tillverkarens anvisningar.</p></details>
+</section>
+<section class="section"><h2>Fler guider för bilägare</h2><div class="links"><a href="/bilens-dokument/">Samla bilens kvitton och dokument</a><a href="/paminnelser-for-bilen/">Påminnelser för service och bilskötsel</a><a href="/bilens-problem-och-reparationer/">Dokumentera bilproblem och reparationer</a></div></section>
+</main>
+<footer class="wrap footer links"><a href="/">Fordonsmappen</a><a href="/integritetspolicy/">Integritetspolicy</a><a href="/anvandarvillkor/">Användarvillkor</a></footer>
+<dialog id="viewer"><button type="button" id="close">Stäng ×</button><img id="large" alt=""></dialog>
+<script>
+const viewer=document.querySelector('#viewer'),large=document.querySelector('#large');
+document.querySelectorAll('.shot').forEach(button=>button.addEventListener('click',()=>{large.src=button.dataset.image;large.alt=button.querySelector('img').alt;viewer.showModal()}));
+document.querySelector('#close').addEventListener('click',()=>viewer.close());
+viewer.addEventListener('click',event=>{if(event.target===viewer)viewer.close()});
+</script>
+</body></html>
